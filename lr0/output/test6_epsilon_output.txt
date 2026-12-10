@@ -1,0 +1,77 @@
+==============================================================
+        LR(0) DFA AND PARSING TABLE CONSTRUCTION
+==============================================================
+
+STEP 1: Augmented grammar (productions numbered)
+  (0)  S' -> S
+  (1)  S -> aS
+  (2)  S -> #
+
+Terminals     : a $
+Non-terminals : S S'
+Start symbol  : S
+
+STEP 2: Canonical collection of LR(0) item sets (DFA states)
+--------------------------------------------------------------
+State I0:
+  Kernel items:
+    [S' -> .S]
+  Items added by closure:
+    [S -> .aS]
+    [S -> .]
+  Transitions:
+    GOTO(I0, S) = I1   (new state)
+    GOTO(I0, a) = I2   (new state)
+
+State I1:
+  Kernel items:
+    [S' -> S.]
+  Transitions:
+    (none)
+
+State I2:
+  Kernel items:
+    [S -> a.S]
+  Items added by closure:
+    [S -> .aS]
+    [S -> .]
+  Transitions:
+    GOTO(I2, S) = I3   (new state)
+    GOTO(I2, a) = I2   (existing state)
+
+State I3:
+  Kernel items:
+    [S -> aS.]
+  Transitions:
+    (none)
+
+Total number of DFA states: 4
+
+STEP 3: DFA transition list
+  I0 --S--> I1
+  I0 --a--> I2
+  I2 --S--> I3
+  I2 --a--> I2
+
+STEP 4: LR(0) parsing table  (s=shift, r=reduce by production no., acc=accept)
+Rule: a completed item [A -> a.] puts r(A->a) in EVERY terminal column.
+
+State  | a        $       | S     
+----------------------------------
+0      | s2/r2    r2      | 1     
+1      |          acc     |       
+2      | s2/r2    r2      | 3     
+3      | r1       r1      |       
+
+STEP 5: Conflict check
+  State 0, symbol 'a': [s2/r2]  -> Shift/Reduce conflict
+  State 2, symbol 'a': [s2/r2]  -> Shift/Reduce conflict
+
+VERDICT: The grammar is NOT LR(0).
+
+STEP 6: Parsing of input strings
+
+--- Parsing string: "aa" ---
+Step  Stack                        Input            Action
+1     0                            aa$              ERROR: conflict entry [s2/r2]
+Result: cannot parse deterministically (table has conflicts)

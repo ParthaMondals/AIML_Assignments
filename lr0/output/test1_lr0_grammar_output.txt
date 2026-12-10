@@ -1,0 +1,177 @@
+==============================================================
+        LR(0) DFA AND PARSING TABLE CONSTRUCTION
+==============================================================
+
+STEP 1: Augmented grammar (productions numbered)
+  (0)  S' -> S
+  (1)  S -> AA
+  (2)  A -> aA
+  (3)  A -> b
+
+Terminals     : a b $
+Non-terminals : A S S'
+Start symbol  : S
+
+STEP 2: Canonical collection of LR(0) item sets (DFA states)
+--------------------------------------------------------------
+State I0:
+  Kernel items:
+    [S' -> .S]
+  Items added by closure:
+    [S -> .AA]
+    [A -> .aA]
+    [A -> .b]
+  Transitions:
+    GOTO(I0, A) = I1   (new state)
+    GOTO(I0, S) = I2   (new state)
+    GOTO(I0, a) = I3   (new state)
+    GOTO(I0, b) = I4   (new state)
+
+State I1:
+  Kernel items:
+    [S -> A.A]
+  Items added by closure:
+    [A -> .aA]
+    [A -> .b]
+  Transitions:
+    GOTO(I1, A) = I5   (new state)
+    GOTO(I1, a) = I3   (existing state)
+    GOTO(I1, b) = I4   (existing state)
+
+State I2:
+  Kernel items:
+    [S' -> S.]
+  Transitions:
+    (none)
+
+State I3:
+  Kernel items:
+    [A -> a.A]
+  Items added by closure:
+    [A -> .aA]
+    [A -> .b]
+  Transitions:
+    GOTO(I3, A) = I6   (new state)
+    GOTO(I3, a) = I3   (existing state)
+    GOTO(I3, b) = I4   (existing state)
+
+State I4:
+  Kernel items:
+    [A -> b.]
+  Transitions:
+    (none)
+
+State I5:
+  Kernel items:
+    [S -> AA.]
+  Transitions:
+    (none)
+
+State I6:
+  Kernel items:
+    [A -> aA.]
+  Transitions:
+    (none)
+
+Total number of DFA states: 7
+
+STEP 3: DFA transition list
+  I0 --A--> I1
+  I0 --S--> I2
+  I0 --a--> I3
+  I0 --b--> I4
+  I1 --A--> I5
+  I1 --a--> I3
+  I1 --b--> I4
+  I3 --A--> I6
+  I3 --a--> I3
+  I3 --b--> I4
+
+STEP 4: LR(0) parsing table  (s=shift, r=reduce by production no., acc=accept)
+Rule: a completed item [A -> a.] puts r(A->a) in EVERY terminal column.
+
+State  | a        b        $       | A      S     
+--------------------------------------------------
+0      | s3       s4               | 1      2     
+1      | s3       s4               | 5            
+2      |                   acc     |              
+3      | s3       s4               | 6            
+4      | r3       r3       r3      |              
+5      | r1       r1       r1      |              
+6      | r2       r2       r2      |              
+
+STEP 5: Conflict check
+  No conflicts found.
+
+VERDICT: The grammar IS LR(0).
+
+STEP 6: Parsing of input strings
+
+--- Parsing string: "abab" ---
+Step  Stack                        Input            Action
+1     0                            abab$            Shift 'a', go to state 3
+2     0 a 3                        bab$             Shift 'b', go to state 4
+3     0 a 3 b 4                    ab$              Reduce by (3) A -> b ; GOTO[3,A]=6
+4     0 a 3 A 6                    ab$              Reduce by (2) A -> aA ; GOTO[0,A]=1
+5     0 A 1                        ab$              Shift 'a', go to state 3
+6     0 A 1 a 3                    b$               Shift 'b', go to state 4
+7     0 A 1 a 3 b 4                $                Reduce by (3) A -> b ; GOTO[3,A]=6
+8     0 A 1 a 3 A 6                $                Reduce by (2) A -> aA ; GOTO[1,A]=5
+9     0 A 1 A 5                    $                Reduce by (1) S -> AA ; GOTO[0,S]=2
+10    0 S 2                        $                Accept
+Result: ACCEPTED
+
+--- Parsing string: "bb" ---
+Step  Stack                        Input            Action
+1     0                            bb$              Shift 'b', go to state 4
+2     0 b 4                        b$               Reduce by (3) A -> b ; GOTO[0,A]=1
+3     0 A 1                        b$               Shift 'b', go to state 4
+4     0 A 1 b 4                    $                Reduce by (3) A -> b ; GOTO[1,A]=5
+5     0 A 1 A 5                    $                Reduce by (1) S -> AA ; GOTO[0,S]=2
+6     0 S 2                        $                Accept
+Result: ACCEPTED
+
+--- Parsing string: "aabab" ---
+Step  Stack                        Input            Action
+1     0                            aabab$           Shift 'a', go to state 3
+2     0 a 3                        abab$            Shift 'a', go to state 3
+3     0 a 3 a 3                    bab$             Shift 'b', go to state 4
+4     0 a 3 a 3 b 4                ab$              Reduce by (3) A -> b ; GOTO[3,A]=6
+5     0 a 3 a 3 A 6                ab$              Reduce by (2) A -> aA ; GOTO[3,A]=6
+6     0 a 3 A 6                    ab$              Reduce by (2) A -> aA ; GOTO[0,A]=1
+7     0 A 1                        ab$              Shift 'a', go to state 3
+8     0 A 1 a 3                    b$               Shift 'b', go to state 4
+9     0 A 1 a 3 b 4                $                Reduce by (3) A -> b ; GOTO[3,A]=6
+10    0 A 1 a 3 A 6                $                Reduce by (2) A -> aA ; GOTO[1,A]=5
+11    0 A 1 A 5                    $                Reduce by (1) S -> AA ; GOTO[0,S]=2
+12    0 S 2                        $                Accept
+Result: ACCEPTED
+
+--- Parsing string: "ab" ---
+Step  Stack                        Input            Action
+1     0                            ab$              Shift 'a', go to state 3
+2     0 a 3                        b$               Shift 'b', go to state 4
+3     0 a 3 b 4                    $                Reduce by (3) A -> b ; GOTO[3,A]=6
+4     0 a 3 A 6                    $                Reduce by (2) A -> aA ; GOTO[0,A]=1
+5     0 A 1                        $                ERROR: empty table entry
+Result: REJECTED
+
+--- Parsing string: "bbb" ---
+Step  Stack                        Input            Action
+1     0                            bbb$             Shift 'b', go to state 4
+2     0 b 4                        bb$              Reduce by (3) A -> b ; GOTO[0,A]=1
+3     0 A 1                        bb$              Shift 'b', go to state 4
+4     0 A 1 b 4                    b$               Reduce by (3) A -> b ; GOTO[1,A]=5
+5     0 A 1 A 5                    b$               Reduce by (1) S -> AA ; GOTO[0,S]=2
+6     0 S 2                        b$               ERROR: empty table entry
+Result: REJECTED
+
+--- Parsing string: "aba" ---
+Step  Stack                        Input            Action
+1     0                            aba$             Shift 'a', go to state 3
+2     0 a 3                        ba$              Shift 'b', go to state 4
+3     0 a 3 b 4                    a$               Reduce by (3) A -> b ; GOTO[3,A]=6
+4     0 a 3 A 6                    a$               Reduce by (2) A -> aA ; GOTO[0,A]=1
+5     0 A 1                        a$               Shift 'a', go to state 3
+6     0 A 1 a 3                    $                ERROR: empty table entry
+Result: REJECTED

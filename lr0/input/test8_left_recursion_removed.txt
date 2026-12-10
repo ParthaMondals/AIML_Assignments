@@ -1,0 +1,10 @@
+// Test 8: Test 2 grammar (E -> E+n | n) after REMOVING left recursion
+// E -> nT ; T -> +nT | #     (T plays the role of E')
+E->nT
+T->+nT|#
+%%
+n
+n+n
+n+n+n
+n+
++n

@@ -1,0 +1,131 @@
+==============================================================
+        LR(0) DFA AND PARSING TABLE CONSTRUCTION
+==============================================================
+
+STEP 1: Augmented grammar (productions numbered)
+  (0)  S' -> E
+  (1)  E -> nT
+  (2)  T -> +nT
+  (3)  T -> #
+
+Terminals     : + n $
+Non-terminals : E T S'
+Start symbol  : E
+
+STEP 2: Canonical collection of LR(0) item sets (DFA states)
+--------------------------------------------------------------
+State I0:
+  Kernel items:
+    [S' -> .E]
+  Items added by closure:
+    [E -> .nT]
+  Transitions:
+    GOTO(I0, E) = I1   (new state)
+    GOTO(I0, n) = I2   (new state)
+
+State I1:
+  Kernel items:
+    [S' -> E.]
+  Transitions:
+    (none)
+
+State I2:
+  Kernel items:
+    [E -> n.T]
+  Items added by closure:
+    [T -> .+nT]
+    [T -> .]
+  Transitions:
+    GOTO(I2, T) = I3   (new state)
+    GOTO(I2, +) = I4   (new state)
+
+State I3:
+  Kernel items:
+    [E -> nT.]
+  Transitions:
+    (none)
+
+State I4:
+  Kernel items:
+    [T -> +.nT]
+  Transitions:
+    GOTO(I4, n) = I5   (new state)
+
+State I5:
+  Kernel items:
+    [T -> +n.T]
+  Items added by closure:
+    [T -> .+nT]
+    [T -> .]
+  Transitions:
+    GOTO(I5, T) = I6   (new state)
+    GOTO(I5, +) = I4   (existing state)
+
+State I6:
+  Kernel items:
+    [T -> +nT.]
+  Transitions:
+    (none)
+
+Total number of DFA states: 7
+
+STEP 3: DFA transition list
+  I0 --E--> I1
+  I0 --n--> I2
+  I2 --T--> I3
+  I2 --+--> I4
+  I4 --n--> I5
+  I5 --T--> I6
+  I5 --+--> I4
+
+STEP 4: LR(0) parsing table  (s=shift, r=reduce by production no., acc=accept)
+Rule: a completed item [A -> a.] puts r(A->a) in EVERY terminal column.
+
+State  | +        n        $       | E      T     
+--------------------------------------------------
+0      |          s2               | 1            
+1      |                   acc     |              
+2      | s4/r3    r3       r3      |        3     
+3      | r1       r1       r1      |              
+4      |          s5               |              
+5      | s4/r3    r3       r3      |        6     
+6      | r2       r2       r2      |              
+
+STEP 5: Conflict check
+  State 2, symbol '+': [s4/r3]  -> Shift/Reduce conflict
+  State 5, symbol '+': [s4/r3]  -> Shift/Reduce conflict
+
+VERDICT: The grammar is NOT LR(0).
+
+STEP 6: Parsing of input strings
+
+--- Parsing string: "n" ---
+Step  Stack                        Input            Action
+1     0                            n$               Shift 'n', go to state 2
+2     0 n 2                        $                Reduce by (3) T -> # ; GOTO[2,T]=3
+3     0 n 2 T 3                    $                Reduce by (1) E -> nT ; GOTO[0,E]=1
+4     0 E 1                        $                Accept
+Result: ACCEPTED
+
+--- Parsing string: "n+n" ---
+Step  Stack                        Input            Action
+1     0                            n+n$             Shift 'n', go to state 2
+2     0 n 2                        +n$              ERROR: conflict entry [s4/r3]
+Result: cannot parse deterministically (table has conflicts)
+
+--- Parsing string: "n+n+n" ---
+Step  Stack                        Input            Action
+1     0                            n+n+n$           Shift 'n', go to state 2
+2     0 n 2                        +n+n$            ERROR: conflict entry [s4/r3]
+Result: cannot parse deterministically (table has conflicts)
+
+--- Parsing string: "n+" ---
+Step  Stack                        Input            Action
+1     0                            n+$              Shift 'n', go to state 2
+2     0 n 2                        +$               ERROR: conflict entry [s4/r3]
+Result: cannot parse deterministically (table has conflicts)
+
+--- Parsing string: "+n" ---
+Step  Stack                        Input            Action
+1     0                            +n$              ERROR: empty table entry
+Result: REJECTED

@@ -1,0 +1,205 @@
+==============================================================
+        LR(0) DFA AND PARSING TABLE CONSTRUCTION
+==============================================================
+
+STEP 1: Augmented grammar (productions numbered)
+  (0)  S' -> E
+  (1)  E -> E+T
+  (2)  E -> T
+  (3)  T -> T*F
+  (4)  T -> F
+  (5)  F -> (E)
+  (6)  F -> i
+
+Terminals     : ( ) * + i $
+Non-terminals : E F T S'
+Start symbol  : E
+
+STEP 2: Canonical collection of LR(0) item sets (DFA states)
+--------------------------------------------------------------
+State I0:
+  Kernel items:
+    [S' -> .E]
+  Items added by closure:
+    [E -> .E+T]
+    [E -> .T]
+    [T -> .T*F]
+    [T -> .F]
+    [F -> .(E)]
+    [F -> .i]
+  Transitions:
+    GOTO(I0, E) = I1   (new state)
+    GOTO(I0, F) = I2   (new state)
+    GOTO(I0, T) = I3   (new state)
+    GOTO(I0, () = I4   (new state)
+    GOTO(I0, i) = I5   (new state)
+
+State I1:
+  Kernel items:
+    [S' -> E.]
+    [E -> E.+T]
+  Transitions:
+    GOTO(I1, +) = I6   (new state)
+
+State I2:
+  Kernel items:
+    [T -> F.]
+  Transitions:
+    (none)
+
+State I3:
+  Kernel items:
+    [E -> T.]
+    [T -> T.*F]
+  Transitions:
+    GOTO(I3, *) = I7   (new state)
+
+State I4:
+  Kernel items:
+    [F -> (.E)]
+  Items added by closure:
+    [E -> .E+T]
+    [E -> .T]
+    [T -> .T*F]
+    [T -> .F]
+    [F -> .(E)]
+    [F -> .i]
+  Transitions:
+    GOTO(I4, E) = I8   (new state)
+    GOTO(I4, F) = I2   (existing state)
+    GOTO(I4, T) = I3   (existing state)
+    GOTO(I4, () = I4   (existing state)
+    GOTO(I4, i) = I5   (existing state)
+
+State I5:
+  Kernel items:
+    [F -> i.]
+  Transitions:
+    (none)
+
+State I6:
+  Kernel items:
+    [E -> E+.T]
+  Items added by closure:
+    [T -> .T*F]
+    [T -> .F]
+    [F -> .(E)]
+    [F -> .i]
+  Transitions:
+    GOTO(I6, F) = I2   (existing state)
+    GOTO(I6, T) = I9   (new state)
+    GOTO(I6, () = I4   (existing state)
+    GOTO(I6, i) = I5   (existing state)
+
+State I7:
+  Kernel items:
+    [T -> T*.F]
+  Items added by closure:
+    [F -> .(E)]
+    [F -> .i]
+  Transitions:
+    GOTO(I7, F) = I10   (new state)
+    GOTO(I7, () = I4   (existing state)
+    GOTO(I7, i) = I5   (existing state)
+
+State I8:
+  Kernel items:
+    [E -> E.+T]
+    [F -> (E.)]
+  Transitions:
+    GOTO(I8, )) = I11   (new state)
+    GOTO(I8, +) = I6   (existing state)
+
+State I9:
+  Kernel items:
+    [E -> E+T.]
+    [T -> T.*F]
+  Transitions:
+    GOTO(I9, *) = I7   (existing state)
+
+State I10:
+  Kernel items:
+    [T -> T*F.]
+  Transitions:
+    (none)
+
+State I11:
+  Kernel items:
+    [F -> (E).]
+  Transitions:
+    (none)
+
+Total number of DFA states: 12
+
+STEP 3: DFA transition list
+  I0 --E--> I1
+  I0 --F--> I2
+  I0 --T--> I3
+  I0 --(--> I4
+  I0 --i--> I5
+  I1 --+--> I6
+  I3 --*--> I7
+  I4 --E--> I8
+  I4 --F--> I2
+  I4 --T--> I3
+  I4 --(--> I4
+  I4 --i--> I5
+  I6 --F--> I2
+  I6 --T--> I9
+  I6 --(--> I4
+  I6 --i--> I5
+  I7 --F--> I10
+  I7 --(--> I4
+  I7 --i--> I5
+  I8 --)--> I11
+  I8 --+--> I6
+  I9 --*--> I7
+
+STEP 4: LR(0) parsing table  (s=shift, r=reduce by production no., acc=accept)
+Rule: a completed item [A -> a.] puts r(A->a) in EVERY terminal column.
+
+State  | (        )        *        +        i        $       | E      F      T     
+------------------------------------------------------------------------------------
+0      | s4                                  s5               | 1      2      3     
+1      |                            s6                acc     |                     
+2      | r4       r4       r4       r4       r4       r4      |                     
+3      | r2       r2       s7/r2    r2       r2       r2      |                     
+4      | s4                                  s5               | 8      2      3     
+5      | r6       r6       r6       r6       r6       r6      |                     
+6      | s4                                  s5               |        2      9     
+7      | s4                                  s5               |        10           
+8      |          s11               s6                        |                     
+9      | r1       r1       s7/r1    r1       r1       r1      |                     
+10     | r3       r3       r3       r3       r3       r3      |                     
+11     | r5       r5       r5       r5       r5       r5      |                     
+
+STEP 5: Conflict check
+  State 3, symbol '*': [s7/r2]  -> Shift/Reduce conflict
+  State 9, symbol '*': [s7/r1]  -> Shift/Reduce conflict
+
+VERDICT: The grammar is NOT LR(0).
+
+STEP 6: Parsing of input strings
+
+--- Parsing string: "i" ---
+Step  Stack                        Input            Action
+1     0                            i$               Shift 'i', go to state 5
+2     0 i 5                        $                Reduce by (6) F -> i ; GOTO[0,F]=2
+3     0 F 2                        $                Reduce by (4) T -> F ; GOTO[0,T]=3
+4     0 T 3                        $                Reduce by (2) E -> T ; GOTO[0,E]=1
+5     0 E 1                        $                Accept
+Result: ACCEPTED
+
+--- Parsing string: "i+i" ---
+Step  Stack                        Input            Action
+1     0                            i+i$             Shift 'i', go to state 5
+2     0 i 5                        +i$              Reduce by (6) F -> i ; GOTO[0,F]=2
+3     0 F 2                        +i$              Reduce by (4) T -> F ; GOTO[0,T]=3
+4     0 T 3                        +i$              Reduce by (2) E -> T ; GOTO[0,E]=1
+5     0 E 1                        +i$              Shift '+', go to state 6
+6     0 E 1 + 6                    i$               Shift 'i', go to state 5
+7     0 E 1 + 6 i 5                $                Reduce by (6) F -> i ; GOTO[6,F]=2
+8     0 E 1 + 6 F 2                $                Reduce by (4) T -> F ; GOTO[6,T]=9
+9     0 E 1 + 6 T 9                $                Reduce by (1) E -> E+T ; GOTO[0,E]=1
+10    0 E 1                        $                Accept
+Result: ACCEPTED

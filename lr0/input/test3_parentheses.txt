@@ -1,0 +1,9 @@
+// Test 3: nested parentheses  S -> (S) | x
+S->(S)|x
+%%
+x
+(x)
+((x))
+(x
+x)
+()

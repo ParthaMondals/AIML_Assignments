@@ -1,0 +1,141 @@
+==============================================================
+        LR(0) DFA AND PARSING TABLE CONSTRUCTION
+==============================================================
+
+STEP 1: Augmented grammar (productions numbered)
+  (0)  S' -> S
+  (1)  S -> (S)
+  (2)  S -> x
+
+Terminals     : ( ) x $
+Non-terminals : S S'
+Start symbol  : S
+
+STEP 2: Canonical collection of LR(0) item sets (DFA states)
+--------------------------------------------------------------
+State I0:
+  Kernel items:
+    [S' -> .S]
+  Items added by closure:
+    [S -> .(S)]
+    [S -> .x]
+  Transitions:
+    GOTO(I0, S) = I1   (new state)
+    GOTO(I0, () = I2   (new state)
+    GOTO(I0, x) = I3   (new state)
+
+State I1:
+  Kernel items:
+    [S' -> S.]
+  Transitions:
+    (none)
+
+State I2:
+  Kernel items:
+    [S -> (.S)]
+  Items added by closure:
+    [S -> .(S)]
+    [S -> .x]
+  Transitions:
+    GOTO(I2, S) = I4   (new state)
+    GOTO(I2, () = I2   (existing state)
+    GOTO(I2, x) = I3   (existing state)
+
+State I3:
+  Kernel items:
+    [S -> x.]
+  Transitions:
+    (none)
+
+State I4:
+  Kernel items:
+    [S -> (S.)]
+  Transitions:
+    GOTO(I4, )) = I5   (new state)
+
+State I5:
+  Kernel items:
+    [S -> (S).]
+  Transitions:
+    (none)
+
+Total number of DFA states: 6
+
+STEP 3: DFA transition list
+  I0 --S--> I1
+  I0 --(--> I2
+  I0 --x--> I3
+  I2 --S--> I4
+  I2 --(--> I2
+  I2 --x--> I3
+  I4 --)--> I5
+
+STEP 4: LR(0) parsing table  (s=shift, r=reduce by production no., acc=accept)
+Rule: a completed item [A -> a.] puts r(A->a) in EVERY terminal column.
+
+State  | (        )        x        $       | S     
+----------------------------------------------------
+0      | s2                s3               | 1     
+1      |                            acc     |       
+2      | s2                s3               | 4     
+3      | r2       r2       r2       r2      |       
+4      |          s5                        |       
+5      | r1       r1       r1       r1      |       
+
+STEP 5: Conflict check
+  No conflicts found.
+
+VERDICT: The grammar IS LR(0).
+
+STEP 6: Parsing of input strings
+
+--- Parsing string: "x" ---
+Step  Stack                        Input            Action
+1     0                            x$               Shift 'x', go to state 3
+2     0 x 3                        $                Reduce by (2) S -> x ; GOTO[0,S]=1
+3     0 S 1                        $                Accept
+Result: ACCEPTED
+
+--- Parsing string: "(x)" ---
+Step  Stack                        Input            Action
+1     0                            (x)$             Shift '(', go to state 2
+2     0 ( 2                        x)$              Shift 'x', go to state 3
+3     0 ( 2 x 3                    )$               Reduce by (2) S -> x ; GOTO[2,S]=4
+4     0 ( 2 S 4                    )$               Shift ')', go to state 5
+5     0 ( 2 S 4 ) 5                $                Reduce by (1) S -> (S) ; GOTO[0,S]=1
+6     0 S 1                        $                Accept
+Result: ACCEPTED
+
+--- Parsing string: "((x))" ---
+Step  Stack                        Input            Action
+1     0                            ((x))$           Shift '(', go to state 2
+2     0 ( 2                        (x))$            Shift '(', go to state 2
+3     0 ( 2 ( 2                    x))$             Shift 'x', go to state 3
+4     0 ( 2 ( 2 x 3                ))$              Reduce by (2) S -> x ; GOTO[2,S]=4
+5     0 ( 2 ( 2 S 4                ))$              Shift ')', go to state 5
+6     0 ( 2 ( 2 S 4 ) 5            )$               Reduce by (1) S -> (S) ; GOTO[2,S]=4
+7     0 ( 2 S 4                    )$               Shift ')', go to state 5
+8     0 ( 2 S 4 ) 5                $                Reduce by (1) S -> (S) ; GOTO[0,S]=1
+9     0 S 1                        $                Accept
+Result: ACCEPTED
+
+--- Parsing string: "(x" ---
+Step  Stack                        Input            Action
+1     0                            (x$              Shift '(', go to state 2
+2     0 ( 2                        x$               Shift 'x', go to state 3
+3     0 ( 2 x 3                    $                Reduce by (2) S -> x ; GOTO[2,S]=4
+4     0 ( 2 S 4                    $                ERROR: empty table entry
+Result: REJECTED
+
+--- Parsing string: "x)" ---
+Step  Stack                        Input            Action
+1     0                            x)$              Shift 'x', go to state 3
+2     0 x 3                        )$               Reduce by (2) S -> x ; GOTO[0,S]=1
+3     0 S 1                        )$               ERROR: empty table entry
+Result: REJECTED
+
+--- Parsing string: "()" ---
+Step  Stack                        Input            Action
+1     0                            ()$              Shift '(', go to state 2
+2     0 ( 2                        )$               ERROR: empty table entry
+Result: REJECTED

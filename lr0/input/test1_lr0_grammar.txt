@@ -1,0 +1,10 @@
+// Test 1: classic LR(0) grammar  S -> AA ; A -> aA | b
+S->AA
+A->aA|b
+%%
+abab
+bb
+aabab
+ab
+bbb
+aba

@@ -1,0 +1,6 @@
+// Test 5: NOT LR(0) (reduce/reduce conflict)  S -> A | B ; A -> a ; B -> a
+S->A|B
+A->a
+B->a
+%%
+a

@@ -1,0 +1,88 @@
+==============================================================
+        LR(0) DFA AND PARSING TABLE CONSTRUCTION
+==============================================================
+
+STEP 1: Augmented grammar (productions numbered)
+  (0)  S' -> S
+  (1)  S -> A
+  (2)  S -> B
+  (3)  A -> a
+  (4)  B -> a
+
+Terminals     : a $
+Non-terminals : A B S S'
+Start symbol  : S
+
+STEP 2: Canonical collection of LR(0) item sets (DFA states)
+--------------------------------------------------------------
+State I0:
+  Kernel items:
+    [S' -> .S]
+  Items added by closure:
+    [S -> .A]
+    [S -> .B]
+    [A -> .a]
+    [B -> .a]
+  Transitions:
+    GOTO(I0, A) = I1   (new state)
+    GOTO(I0, B) = I2   (new state)
+    GOTO(I0, S) = I3   (new state)
+    GOTO(I0, a) = I4   (new state)
+
+State I1:
+  Kernel items:
+    [S -> A.]
+  Transitions:
+    (none)
+
+State I2:
+  Kernel items:
+    [S -> B.]
+  Transitions:
+    (none)
+
+State I3:
+  Kernel items:
+    [S' -> S.]
+  Transitions:
+    (none)
+
+State I4:
+  Kernel items:
+    [A -> a.]
+    [B -> a.]
+  Transitions:
+    (none)
+
+Total number of DFA states: 5
+
+STEP 3: DFA transition list
+  I0 --A--> I1
+  I0 --B--> I2
+  I0 --S--> I3
+  I0 --a--> I4
+
+STEP 4: LR(0) parsing table  (s=shift, r=reduce by production no., acc=accept)
+Rule: a completed item [A -> a.] puts r(A->a) in EVERY terminal column.
+
+State  | a        $       | A      B      S     
+------------------------------------------------
+0      | s4               | 1      2      3     
+1      | r1       r1      |                     
+2      | r2       r2      |                     
+3      |          acc     |                     
+4      | r3/r4    r3/r4   |                     
+
+STEP 5: Conflict check
+  State 4, symbol 'a': [r3/r4]  -> Reduce/Reduce conflict
+  State 4, symbol '$': [r3/r4]  -> Reduce/Reduce conflict
+
+VERDICT: The grammar is NOT LR(0).
+
+STEP 6: Parsing of input strings
+
+--- Parsing string: "a" ---
+Step  Stack                        Input            Action
+1     0                            a$               Shift 'a', go to state 4
+2     0 a 4                        $                ERROR: conflict entry [r3/r4]
+Result: cannot parse deterministically (table has conflicts)

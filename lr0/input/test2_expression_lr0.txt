@@ -1,0 +1,9 @@
+// Test 2: left-recursive LR(0) grammar  E -> E+n | n
+E->E+n|n
+%%
+n
+n+n
+n+n+n
+n+
++n
+nn

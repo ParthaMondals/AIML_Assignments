@@ -1,0 +1,4 @@
+// Test 6: epsilon production  S -> aS | #   (# = epsilon) -- NOT LR(0)
+S->aS|#
+%%
+aa

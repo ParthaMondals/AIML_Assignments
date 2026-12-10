@@ -1,0 +1,6 @@
+// Test 7: AMBIGUOUS grammar  E -> E+E | n   (n+n+n has two parse trees)
+E->E+E|n
+%%
+n
+n+n
+n+n+n
